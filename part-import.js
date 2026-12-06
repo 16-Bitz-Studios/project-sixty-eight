@@ -13,10 +13,10 @@ function category(title,description='',retailer=''){const t=clean(title+' '+reta
  ['Engine & drivetrain',/\b(?:engine|motor mount|transmission|gearbox|clutch|bellhousing|driveshaft|differential|rear axle|carburetor|intake manifold|exhaust|cylinder head|oil pan|radiator(?! support)|water pump|valve cover|fuel pump)\b/],
  ['Suspension & steering',/\b(?:suspension|steering|tie rod|ball joint|control arm|coil spring|leaf spring|shock absorber|sway bar|spindle|pitman arm|idler arm|wheel bearing)\b/],
  ['Frame & chassis',/\b(?:frame|chassis|crossmember|cross member)\b/],
- ['Body & cab',/\b(?:cab|rocker|floor pan|floor assembly|firewall|door shell|door skin|door glass|windshield|fender|wheelhouse|hood|radiator support|cowl|body mount)\b/],
- ['Bed & exterior',/\b(?:bed|tailgate|grille|grill|bumper|headlight|tail ?light|mirror|trim|emblem|bedside|box side|wheel|tire)\b/],
+ ['Body & shell',/\b(?:cab|rocker|floor pan|floor assembly|firewall|door shell|door skin|door glass|windshield|fender|wheelhouse|hood|radiator support|cowl|body mount)\b/],
+ ['Wagon & exterior',/\b(?:cargo|liftgate|tailgate|grille|grill|bumper|headlight|tail ?light|mirror|trim|emblem|bedside|box side|wheel|tire)\b/],
  ['Paint & finishing',/\b(?:paint|primer|clear coat|sandpaper|body filler|sealer|undercoating|polish)\b/]];
- if(/\b(?:cab floor|cab mount|cab corner|rocker panel|radiator support)\b/.test(t))return 'Body & cab';if(/\b(?:bed floor|bed side|bed mounting|tailgate)\b/.test(t))return 'Bed & exterior';const hits=rules.filter(([,r])=>r.test(t));if(hits.length)return hits[0][0];const sub=rules.filter(([,r])=>r.test(d));return sub.length===1?sub[0][0]:'General';}
+ if(/\b(?:body floor|body mount|floor pan|rocker panel|radiator support)\b/.test(t))return 'Body & shell';if(/\b(?:cargo floor|cargo side|liftgate|tailgate)\b/.test(t))return 'Wagon & exterior';const hits=rules.filter(([,r])=>r.test(t));if(hits.length)return hits[0][0];const sub=rules.filter(([,r])=>r.test(d));return sub.length===1?sub[0][0]:'General';}
 function typed(n,type){return n&&typeof n==='object'&&[].concat(n['@type']||[]).some(t=>typeof t==='string'&&t.split(/[\/#]/).pop().toLowerCase()===type.toLowerCase());}
 function flatten(v,a=[],depth=0){if(depth>12||!v||typeof v!=='object'||a.length>5000)return a;if(Array.isArray(v)){for(const x of v)flatten(x,a,depth+1);}else{a.push(v);for(const x of Object.values(v))if(typeof x==='object')flatten(x,a,depth+1);}return a;}
 const plain=v=>clean(typeof v==='string'?v.replace(/<[^>]*>/g,' '):'');

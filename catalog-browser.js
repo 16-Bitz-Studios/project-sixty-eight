@@ -23,7 +23,7 @@ function rowsFromText(text,page){
  return result;
 }
 function uniqueRows(rows){const seen=new Set();return rows.filter(r=>{const key=[r.page,r.partno,r.title.toUpperCase(),r.price,r.application,r.qty].join('|');if(seen.has(key))return false;seen.add(key);return true;});}
-function fitment(r){const a=String(r.application||'');if(r.warning&&/years may not|GMC application/i.test(r.warning))return 'other';if(/\b(?:K10|K20|K30|C20|C30|BLAZER|JIMMY|SUBURBAN|GMC)\b/i.test(a)&&!/\b(?:C10|CHEVY|CHEVROLET)\b/i.test(a))return 'other';if(/\b(?:C10|CHEVY|CHEVROLET)\b/i.test(a)&&/\b(?:1968|68|67\s*[-–]\s*(?:68|69|70|71|72)|68\s*[-–]\s*(?:69|70|71|72))\b/i.test(a))return 'possible';return 'verify';}
+function fitment(r){const a=String(r.application||'');if(r.warning&&/years may not|Other make/i.test(r.warning))return 'other';if(/\b(?:Oldsmobile|Olds|Fiesta|wagon)\b/i.test(a)&&/\b(?:1957|57)\b/i.test(a))return 'possible';return 'verify';}
 async function read(file,{active,progress,onTask}){
  const doc=await g.PdfCatalog.open(file,onTask);const pages=[],rows=[],errors=[];
  if(doc.numPages>500)throw Error('PDF exceeds 500 pages. Split it into smaller files.');

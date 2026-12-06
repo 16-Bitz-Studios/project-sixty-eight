@@ -1,0 +1,9 @@
+/* Generic public product URL pricing, exact SKU required before updating a saved quote. */
+(function(g){'use strict';
+const sku=v=>String(v||'').trim().toUpperCase(),valid=v=>/^[A-Z0-9][A-Z0-9._ /-]{0,79}$/.test(sku(v));
+function retailerURL(v){try{const u=g.PartImporter.publicURL(v);return u.href;}catch(e){return '';}}
+const searchURL=()=> 'https://www.fusickautomotiveproducts.com/';
+async function lookup(v,{url='',allowReader=false}={}){const target=sku(v),safe=retailerURL(url);if(!valid(target)||!safe)throw Error('Enter an exact SKU and direct public product URL.');const p=await g.PartImporter.fetchProduct(safe,allowReader);if(sku(p.partno)!==target)throw Error('Product SKU could not be verified. Use URL import or enter price manually.');const amount=Number(p.price);if(p.price==null||!Number.isFinite(amount)||amount<0||!p.currency)throw Error('Price or currency could not be verified.');return {amount,currency:p.currency,kind:'online',checkedAt:new Date().toISOString(),url:safe,availability:p.availability||''};}
+async function fx(currency){const c=g.PartImporter.currency(currency);if(c==='CAD')return {rate:1,date:new Date().toISOString().slice(0,10)};if(!c)throw Error('Confirm listed currency.');const key='FX'+c+'CAD',r=await fetch('https://www.bankofcanada.ca/valet/observations/'+key+'/json?recent=1');if(!r.ok)throw Error('Exchange rate unavailable.');const a=(await r.json()).observations?.at(-1),rate=Number(a?.[key]?.v);if(!rate)throw Error('Exchange rate unavailable.');return {rate,date:a.d};}
+function convert(q,f){return {...q,estimate:Math.round(q.amount*f.rate*100)/100,fxRate:f.rate,fxDate:f.date};}
+g.SupplierPricing={valid,sku,searchURL,retailerURL,lookup,fx,convert};})(globalThis);

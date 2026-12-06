@@ -1,37 +1,37 @@
 
 let library, quickPromise, deepPromise;
 const groups=[
- {name:'Cab and body',prompt:'a detached pickup truck cab, doors, body sheet metal, roof, fenders, hood or body panels',parts:['complete truck cab','front fender','inner fender or wheelhouse','hood','door shell','cab corner','rocker panel','cab floor pan','cab mount','radiator support','windshield','door glass','rear window']},
- {name:'Exterior and bed',prompt:'pickup truck bed, tailgate, grille, chrome trim, lights, bumper or exterior mirror',parts:['truck bed side panel','truck bed floor','complete truck bed','tailgate','front grille','grille surround','front bumper','rear bumper','headlight assembly','headlight bezel','taillight assembly','side mirror']},
+ {name:'Wagon body',prompt:'a detached station wagon body shell, doors, body sheet metal, roof, fenders, hood or body panels',parts:['complete wagon body shell','front fender','inner fender or wheelhouse','hood','door shell','body corner','rocker panel','body floor pan','body mount','radiator support','windshield','door glass','rear window']},
+ {name:'Wagon exterior',prompt:'station wagon cargo area, tailgate, grille, chrome trim, lights, bumper or exterior mirror',parts:['wagon rear quarter panel','wagon cargo floor','wagon cargo compartment','tailgate','front grille','grille surround','front bumper','rear bumper','headlight assembly','headlight bezel','taillight assembly','side mirror']},
  {name:'Engine and cooling',prompt:'automotive engine, cast iron engine block, cylinder heads, manifolds, carburetor, oil pan or cooling and engine accessories',parts:['engine block','cylinder head','complete V8 engine','intake manifold','exhaust manifold','carburetor','valve cover','oil pan','water pump','alternator','starter motor','radiator','fan shroud']},
- {name:'Drivetrain and chassis',prompt:'truck ladder frame, transmission, driveshaft, axle, suspension springs, steering components, wheels or brakes',parts:['transmission','bellhousing','clutch assembly','driveshaft','rear axle differential','leaf spring','coil spring','shock absorber','control arm','steering box','tie rod','brake drum','brake rotor','brake caliper','brake master cylinder','wheel or rim','tire','truck frame or chassis']},
+ {name:'Drivetrain and chassis',prompt:'truck ladder frame, transmission, driveshaft, axle, suspension springs, steering components, wheels or brakes',parts:['transmission','bellhousing','clutch assembly','driveshaft','rear axle differential','leaf spring','coil spring','shock absorber','control arm','steering box','tie rod','brake drum','brake rotor','brake caliper','brake master cylinder','wheel or rim','tire','vehicle frame or chassis']},
  {name:'Interior and electrical',prompt:'vehicle dashboard, interior trim, seats, instrument gauges, radio, steering wheel or wiring',parts:['steering column','steering wheel','pedal assembly','instrument gauge cluster','dashboard panel','factory radio','bench seat','interior door panel','wiring harness','fuel tank']},
- {name:'Whole vehicle or unknown',prompt:'a whole pickup truck, a collection of mixed parts, a confusing photo or an unrelated object',parts:['complete pickup truck','assorted automotive parts','unrelated object or unclear photo']}
+ {name:'Whole vehicle or unknown',prompt:'a whole station wagon, a collection of mixed parts, a confusing photo or an unrelated object',parts:['complete station wagon','assorted automotive parts','unrelated object or unclear photo']}
 ];
 const candidates=groups.flatMap(g=>g.parts);
 const labels={
- 'complete truck cab':'a detached pickup truck cab body shell with a roof, windshield opening, door openings, firewall and sheet metal sides, viewed from any angle',
+ 'complete wagon body shell':'a detached station wagon body shell body shell with a roof, windshield opening, door openings, firewall and sheet metal sides, viewed from any angle',
  'engine block':'a heavy cast metal V8 engine block with cylindrical piston bores and machined surfaces, not a vehicle body',
- 'complete truck bed':'a pickup cargo bed box with side walls and a flat cargo floor',
- 'complete pickup truck':'a complete classic pickup truck with cab, hood, cargo bed and wheels',
- 'cab floor pan':'a stamped sheet metal pickup cab floor with transmission tunnel',
- 'truck frame or chassis':'a long bare automotive ladder chassis with frame rails and crossmembers',
+ 'wagon cargo compartment':'a pickup cargo bed box with side walls and a flat cargo floor',
+ 'complete station wagon':'a complete classic station wagon with hood, roof, rear cargo area and wheels',
+ 'body floor pan':'a stamped sheet metal pickup cab floor with transmission tunnel',
+ 'vehicle frame or chassis':'a long bare automotive ladder chassis with frame rails and crossmembers',
  'front grille':'a vintage truck radiator grille with horizontal bars and headlight openings',
  'assorted automotive parts':'multiple different automotive components lying together',
  'unrelated object or unclear photo':'an unrelated object, blurry image, screenshot or scene without a clearly identifiable automotive part'
 };
 const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const patterns=[
- ['complete truck cab',/\b(?:truck|pickup|vehicle|cab)\b.{0,45}\b(?:cab|cabin|body shell|cab shell)\b|\b(?:cab shell|truck cab|pickup cab|bare cab|detached cab)\b|\b(?:roof|windshield)\b.{0,75}\b(?:door opening|door frame|doorway|windshield opening|firewall)\b|\bdoor openings?\b.{0,75}\b(?:roof|windshield)\b/],
+ ['complete wagon body shell',/\b(?:truck|pickup|vehicle|cab)\b.{0,45}\b(?:cab|cabin|body shell|cab shell)\b|\b(?:cab shell|truck cab|pickup cab|bare cab|detached cab)\b|\b(?:roof|windshield)\b.{0,75}\b(?:door opening|door frame|doorway|windshield opening|firewall)\b|\bdoor openings?\b.{0,75}\b(?:roof|windshield)\b/],
  ['engine block',/\b(?:engine block|motor block|cylinder bores?|piston bores?)\b/],
  ['complete V8 engine',/\b(?:complete engine|v8 engine|engine assembly|complete motor)\b/],
  ['cylinder head',/\b(?:cylinder head|engine head)\b/],
- ['complete truck bed',/\b(?:truck bed|pickup bed|cargo bed|bed box)\b/],
- ['truck frame or chassis',/\b(?:truck frame|ladder frame|frame rails|bare chassis|truck chassis)\b/],
+ ['wagon cargo compartment',/\b(?:truck bed|pickup bed|cargo bed|bed box)\b/],
+ ['vehicle frame or chassis',/\b(?:truck frame|ladder frame|frame rails|bare chassis|truck chassis)\b/],
  ['front grille',/\b(?:front grille|radiator grille|front grill|grille)\b/],
- ['cab floor pan',/\b(?:cab floor|floor pan|floorboard)\b/],
+ ['body floor pan',/\b(?:cab floor|floor pan|floorboard)\b/],
  ['rocker panel',/\b(?:rocker panel|sill panel)\b/],
- ['cab corner',/\bcab corner\b/],
+ ['body corner',/\bbody corner\b/],
  ['front fender',/\b(?:front fender|front wing|fender)\b/],
  ['instrument gauge cluster',/\b(?:gauge cluster|instrument cluster|speedometer)\b/],
  ['door shell',/\b(?:door shell|truck door|car door|door panel)\b/],
@@ -43,8 +43,8 @@ function captionLabels(caption,objects=[]){
  const description=norm(caption);
  const hits=patterns.filter(([,rx])=>rx.test(description)).map(([label])=>label);
  const exactObjects=objects.map(norm);
- for(const label of candidates){if(['unrelated object or unclear photo','assorted automotive parts','complete pickup truck'].includes(label))continue;const term=norm(label);if((exactObjects.includes(term)||(' '+description+' ').includes(' '+term+' '))&&!hits.includes(label))hits.push(label);}
- if(!hits.includes('complete truck cab')&&!hits.includes('complete truck bed')&&!hits.includes('truck frame or chassis')&&/\b(?:a|the|complete|classic|vintage|old)\s+(?:chevrolet |chevy |pickup )*(?:pickup truck|truck)\b/.test(description)&&/\b(?:wheels?|tires?|parked|driving)\b/.test(description))hits.unshift('complete pickup truck');
+ for(const label of candidates){if(['unrelated object or unclear photo','assorted automotive parts','complete station wagon'].includes(label))continue;const term=norm(label);if((exactObjects.includes(term)||(' '+description+' ').includes(' '+term+' '))&&!hits.includes(label))hits.push(label);}
+ if(!hits.includes('complete wagon body shell')&&!hits.includes('wagon cargo compartment')&&!hits.includes('vehicle frame or chassis')&&/\b(?:a|the|complete|classic|vintage|old)\s+(?:chevrolet |chevy |pickup )*(?:station wagon|truck)\b/.test(description)&&/\b(?:wheels?|tires?|parked|driving)\b/.test(description))hits.unshift('complete station wagon');
  // Major assemblies take precedence over their incidental components.
  return [...new Set(hits)].slice(0,6);
 }
@@ -66,10 +66,10 @@ async function quickInspect(photo,category,id){
  const top=groupScores[0];if(!top)return {suggestions:[],uncertain:true,method:'Quick'};
  let chosen=groupScores.slice(0,2).map(r=>r.group);
  // User-selected categories may broaden the candidates, never force a match.
- const hint=category==='Body & cab'?groups[0]:category==='Engine & drivetrain'?groups[2]:category==='Bed & exterior'?groups[1]:category==='Interior & gauges'||category==='Electrical & wiring'?groups[4]:null;
+ const hint=category==='Body & shell'?groups[0]:category==='Engine & drivetrain'?groups[2]:category==='Wagon & exterior'?groups[1]:category==='Interior & gauges'||category==='Electrical & wiring'?groups[4]:null;
  if(hint&&!chosen.includes(hint))chosen.push(hint);
  const parts=[...new Set([...chosen.flatMap(g=>g.parts),'unrelated object or unclear photo','assorted automotive parts'])];
- const prompts=parts.map(x=>labels[x]||'a photograph of a '+x+' from a classic 1967 to 1972 Chevrolet C10 pickup truck');
+ const prompts=parts.map(x=>labels[x]||'a photograph of a '+x+' from a 1957 Oldsmobile Golden Rocket 88 Fiesta station wagon');
  self.postMessage({type:'analyzing',id,stage:'Compare specific parts'});
  const scored=(await classifier(photo,prompts)).map(r=>({label:parts[prompts.indexOf(r.label)],score:r.score})).filter(r=>r.label);
  return {...rankQuick(groupScores,scored),assembly:top.group.name,method:'Quick',description:'Assembly and part similarity suggestions; not a visual condition assessment.'};
