@@ -5,8 +5,8 @@
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#171b1b",
-  "theme_color": "#202626",
+  "background_color": "#111a27",
+  "theme_color": "#182a40",
   "icons": [
     {
       "src": "fiesta-icon.svg",
