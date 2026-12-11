@@ -1,4 +1,4 @@
-/* Session-only catalog browser: no catalog content bundled or uploaded. */
+/* Local catalog browser: PDF and search index can be retained privately in IndexedDB; no catalog content bundled or uploaded. */
 (function(g){
 'use strict';
 const skuPattern=/\b\d{2}-\d{4}(?:-[A-Z0-9]{1,5})?\b/gi;
