@@ -28,3 +28,6 @@ All purchase totals are recorded in CAD; foreign invoices require a user-selecte
 Receipt source files and line items are included in JSON exports and optional Google Drive synchronization. The localStorage mirror omits bulky receipt attachments, which are retained in IndexedDB; the existing missing-photo-database protection also applies to these attachments. The importer is review-first and will not blindly book an invoice or rely on OCR totals without user confirmation. A printed product number, quantity, currency, GST/PST, freight or line layout may need manual correction.
 
 Existing project data keys and all older saved task, part, lead, inventory, sale and catalog schemas remain unchanged.
+
+### Catalog reader and motor area
+The reader scrolls continuously, rendering nearby pages only. Tap printed callouts or a page's parts button to view details and add a Needed item to the relevant cart. Truck and Motor parts have separate views and separate device-local reference PDFs. Existing Engine & drivetrain entries default to Motor unless explicitly reassigned in the part editor. The motor catalog can be uploaded separately; automatic part rows are limited to the existing LMC-style parser, while readable PDF text, page browsing and manual part entry work for other catalog formats.
